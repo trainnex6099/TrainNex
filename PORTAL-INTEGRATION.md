@@ -70,9 +70,3 @@ Discord or use a real token. Perform a live smoke test in your test server befor
 production: start in the portal, break/resume in Discord, end in the portal;
 request leave in the portal, approve in Discord, end early in the portal; claim a
 TrainNex offer in one interface and confirm it is unavailable in the other.
-
-## WCSO voice toneboard
-
-WCSO employees can run `/toneboard` in Discord while in a regular WCSO voice channel; Summit joins that channel and returns a private link to the Employee Portal. The Toneboard panel uses authenticated, short-lived bridge commands. Summit checks live WCSO role and channel membership for every action, refuses to move an in-use session to another call, refuses overlapping tones, and leaves if the channel empties. The portal does not receive voice audio or the bot token. Discord voice support is installed via the discord.py voice extra; the two uploaded sound effects are shipped as pre-encoded 20ms Opus packet files, avoiding a runtime FFmpeg dependency.
-
-Audio sources supplied by the WCSO portal owner: `882941__qvantor__warning-beep.wav` (Warning beep / Sound off) and `442434__plampewach__shots-fired-dispatch-tone.mp3` (Shots fired dispatch). No additional sounds are included.

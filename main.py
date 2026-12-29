@@ -17,7 +17,6 @@ from summit_api import SummitAPI
 from summit_trainnex_diagnostics import run_system_test
 import summit_trainnex_drill as trainnex_drill
 import summit_bridge
-from summit_toneboard import Toneboard, PORTAL_URL as TONEBOARD_PORTAL_URL
 from summit_helpdesk import SummitHelpdesk
 import summit_store
 from types import SimpleNamespace
@@ -592,7 +591,6 @@ class SummitBot(commands.Bot):
         intents = discord.Intents.default()
         intents.guilds = True
         intents.members = True
-        intents.voice_states = True
         intents.messages = True
         intents.message_content = True
 
@@ -732,30 +730,7 @@ class SummitBot(commands.Bot):
 
 
 bot = SummitBot()
-TONEBOARD = Toneboard()
 HELPDESK = SummitHelpdesk(bot, SUMMIT_API)
-
-
-@bot.tree.command(name="toneboard", description="Join your current WCSO voice channel for portal dispatch tones.")
-@app_commands.guild_only()
-async def toneboard_command(interaction: discord.Interaction):
-    await interaction.response.defer(ephemeral=True, thinking=True)
-    try:
-        result = await TONEBOARD.join(interaction.user)
-    except (ValueError, PermissionError) as exc:
-        await interaction.followup.send(str(exc), ephemeral=True)
-        return
-    summit_portal_commands_loop.change_interval(seconds=2.0)
-    view = discord.ui.View(timeout=120)
-    view.add_item(discord.ui.Button(label="Open WCSO Portal", url=TONEBOARD_PORTAL_URL))
-    await interaction.followup.send(f"Summit joined **{discord.utils.escape_markdown(result['channel'])}**. Open Employee Portal → Toneboard to play the tones.", view=view, ephemeral=True)
-
-
-@bot.event
-async def on_voice_state_update(member, before, after):
-    await TONEBOARD.voice_changed(member, before, after)
-    if not TONEBOARD.session_id:
-        summit_portal_commands_loop.change_interval(seconds=5.0)
 
 
 async def get_training_channel(channel_id: int) -> Optional[discord.TextChannel]:
@@ -3367,14 +3342,6 @@ async def execute_portal_action(action, actor_id):
     guild = bot.get_guild(int(guild_id))
     if guild is None:
         raise ValueError('Summit is not connected to that server')
-    if str(action.get('action','')).startswith('toneboard.'):
-        # Voice commands do not modify shift/leave state; current Discord roles and voice
-        # membership are verified by the toneboard, even while history is restoring.
-        try:
-            return await TONEBOARD.execute(action, await guild.fetch_member(int(actor_id)))
-        finally:
-            if not TONEBOARD.session_id:
-                summit_portal_commands_loop.change_interval(seconds=5.0)
     if guild.id not in HYDRATED_GUILDS:
         raise ValueError('Summit is still restoring this server. Try again after synchronization completes.')
     # Do not trust cached portal roles: verify current server membership.

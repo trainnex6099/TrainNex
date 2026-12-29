@@ -9,7 +9,6 @@ import time
 from unittest.mock import AsyncMock, MagicMock, patch
 import discord
 import main
-from test_toneboard import ToneboardTests
 import summit_store as store
 
 GUILD = 1516305981078900756
