@@ -71,7 +71,10 @@ async def execute(bot, api, action, actor_id):
         if not workflow:
             raise ValueError('Invalid personnel workflow.')
         if not issuer_is_owner:
-            if EMPLOYEE not in role_ids(actor) or str(actor.id) not in workflow['editors'] or actor.id == target.id:
+            actor_roles = role_ids(actor)
+            editor_roles = {int(i) for i in workflow.get('editorRoleIds', [])}
+            authorized = str(actor.id) in workflow['editors'] or bool(actor_roles & editor_roles)
+            if EMPLOYEE not in actor_roles or not authorized or actor.id == target.id:
                 raise PermissionError('You are not a current authorized personnel editor.')
             if current & PROTECTED or target.guild_permissions.administrator:
                 raise PermissionError('Only the portal owner can manage protected personnel.')

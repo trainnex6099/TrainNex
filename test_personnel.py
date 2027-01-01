@@ -47,3 +47,28 @@ class PersonnelTests(unittest.IsolatedAsyncioTestCase):
         action['configRevision']=0
         with self.assertRaises(ValueError): await execute(bot,api,action,'123')
         target.edit.assert_not_awaited()
+    async def test_role_editor_current_membership(self):
+        bot,api,action,target,*_=self.setup_case()
+        config=api.get.return_value['settings']['workflows']['fto']
+        config['editors']=[]
+        config['editorRoleIds']=[str(HIGHRANK)]
+        result=await execute(bot,api,action,'123')
+        self.assertTrue(result['rolesUpdated'])
+        target.edit.assert_awaited_once()
+
+    async def test_role_editor_denied_when_role_absent(self):
+        bot,api,action,target,*_=self.setup_case()
+        config=api.get.return_value['settings']['workflows']['fto']
+        config['editors']=[]
+        config['editorRoleIds']=['987654321']
+        with self.assertRaises(PermissionError):
+            await execute(bot,api,action,'123')
+        target.edit.assert_not_awaited()
+
+    async def test_authorization_roles_are_not_termination_roles(self):
+        bot,api,action,target,new,old,cert,division,other=self.setup_case()
+        api.get.return_value['settings']['workflows']['fto']['editorRoleIds']=[str(other)]
+        action.update(action='termination.strip',reportId='fixture',message={'style':'embed','title':'Notice','body':'Roleplay termination','footer':'','color':'#112233'})
+        result=await execute(bot,api,action,'123')
+        self.assertTrue(result['rolesRemoved'])
+        self.assertIn(other,{r.id for r in target.edit.call_args.kwargs['roles']})
