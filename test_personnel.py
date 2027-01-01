@@ -15,7 +15,7 @@ class Role:
 
 class PersonnelTests(unittest.IsolatedAsyncioTestCase):
     def setup_case(self):
-        old, new = list(sorted(RANKS))[:2]
+        old, new = 1516311647315034142, 1516307929463001089
         cert, other, division = 111, 112, 113
         roles = {id_: Role(id_) for id_ in [GUILD, EMPLOYEE, MEMBER, HIGHRANK, old, new, cert, other, division]}
         actor = SimpleNamespace(id=123, roles=[roles[EMPLOYEE], roles[HIGHRANK]])
