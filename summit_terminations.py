@@ -23,6 +23,10 @@ async def deliver(bot, action, actor_id):
         raise PermissionError('The issuing member no longer has the WCSO Highrank role.')
     if target.id == issuer.id or target.bot or EMPLOYEE_ID not in {role.id for role in target.roles}:
         raise ValueError('The recipient must be another current WCSO employee.')
+    return await send_notice(target, action)
+
+
+async def send_notice(target, action):
     payload = action.get('message', {})
     title, body, footer = (payload.get(key, '') for key in ('title', 'body', 'footer'))
     style = payload.get('style')

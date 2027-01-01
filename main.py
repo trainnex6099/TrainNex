@@ -18,6 +18,7 @@ from summit_trainnex_diagnostics import run_system_test
 import summit_trainnex_drill as trainnex_drill
 import summit_bridge
 import summit_terminations
+import summit_personnel
 from summit_helpdesk import SummitHelpdesk
 import summit_store
 from types import SimpleNamespace
@@ -3333,6 +3334,8 @@ async def execute_portal_reset(action, actor_id):
 
 async def execute_portal_action(action, actor_id):
     """Portal actions use the same records and role/message helpers as Discord."""
+    if action.get('action') in ('personnel.assign', 'termination.strip'):
+        return await summit_personnel.execute(bot, SUMMIT_API, action, actor_id)
     if action.get('action') == 'termination.issue':
         return await summit_terminations.deliver(bot, action, actor_id)
     if action.get('action') in ('helpdesk.publish','helpdesk.signature-request'):

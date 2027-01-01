@@ -14,5 +14,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: python -m unittest -q test_summit test_dispatch test_helpdesk test_api_sync test_terminations
-      - run: python -m py_compile main.py summit_helpdesk.py summit_terminations.py
+      - run: python -m unittest -q test_summit test_dispatch test_helpdesk test_api_sync test_terminations test_personnel
+      - run: python -m py_compile main.py summit_helpdesk.py summit_terminations.py summit_personnel.py
