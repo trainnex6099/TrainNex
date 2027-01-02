@@ -21,6 +21,17 @@ class AnalyticsTest(unittest.TestCase):
         self.assertIsNone(match_message(message('Shift Ended • Mass Patrol',[('Total Time on Shift','1 hour')]),src))
         self.assertIsNone(match_message(message('Shift Break Ended • Patrol',[('Total Time on Shift','1 hour')]),src))
         self.assertEqual(duration_seconds('2h 15m'),8100)
+    def test_shift_guy_legacy_footer_and_duration(self):
+        src={'kind':'patrol-shifts','eventText':'shift ended;shift completed','requiredText':'patrol'}
+        m=message('Shift Ended • Patrol',[('Total Time','2 hours, 12 minutes, 15 seconds')], 'Ended by @example • Shift ID: 1587279451679683918')
+        event=match_message(m,src)
+        self.assertEqual(event['recordId'],'1587279451679683918')
+        m.embeds[0].fields=[]
+        m.embeds[0].description='**Staff Member:** @Example\n**Total Time:** 2 hours, 12 minutes, 15 seconds'
+        self.assertEqual(match_message(m,src)['recordId'],'1587279451679683918')
+        m.embeds[0].description='**Total Time:** 4 minutes, 59 seconds'
+        self.assertIsNone(match_message(m,src))
+
     def test_apps_and_loa(self):
         src={'kind':'department-applications','requiredText':'department application','acceptedText':'response approved','deniedText':'response denied'}
         self.assertEqual(match_message(message('WCSO Department Application | Response Approved',[('Response ID','123')]),src)['metric'],'accepted')

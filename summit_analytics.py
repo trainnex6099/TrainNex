@@ -40,6 +40,11 @@ def candidates(message):
     for embed in getattr(message, 'embeds', []):
         title = str(getattr(embed, 'title', '') or '')
         fields = {clean(f.name): str(f.value) for f in getattr(embed, 'fields', [])}
+        # Shift Guy may put the labeled duration in the embed description instead of fields.
+        for line in str(getattr(embed, 'description', '') or '').splitlines():
+            field = re.match(r'^\s*\*{0,2}([^:]{1,50}):\*{0,2}\s*(.+)$', line)
+            if field:
+                fields.setdefault(clean(field[1]), field[2])
         footer = str(getattr(getattr(embed, 'footer', None), 'text', '') or '')
         if title:
             yield title, fields, footer
@@ -99,7 +104,7 @@ def record_id(fields, footer, kind):
         value = fields.get(name, '').strip('*` ')
         if RECORD_ID.fullmatch(value):
             return value
-        m = re.fullmatch(re.escape(name) + r'\s*:\s*[` ]*([A-Za-z0-9_-]{1,100})[` ]*', footer, re.I)
+        m = re.search(r'(?:^|[•|]\s*)' + re.escape(name) + r'\s*:\s*[` ]*([A-Za-z0-9_-]{1,100})[` ]*$', footer, re.I)
         if m:
             return m[1]
     return None
