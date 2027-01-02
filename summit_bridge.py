@@ -34,7 +34,7 @@ def remember(command_id, status, result):
 
 
 async def process(api, execute):
-    payload = await api.get(PATH + '?terminationVersion=1&personnelVersion=1')
+    payload = await api.get(PATH + '?terminationVersion=1&personnelVersion=1&analyticsVersion=1')
     for item in payload.get('commands', []):
         command_id = item['id']
         old = receipt(command_id)
@@ -56,7 +56,7 @@ async def process(api, execute):
             try:
                 command = item['command']
                 action = ({'action':'directory.sync','guildId':command.split(':')[-1]}
-                          if command.startswith('sync:discord:') else json.loads(command.removeprefix('termination:').removeprefix('employment:')))
+                          if command.startswith('sync:discord:') else json.loads(command.removeprefix('termination:').removeprefix('employment:').removeprefix('analytics:')))
                 result = await execute(action, str(item['requestedBy']))
                 status = 'completed'
             except (ValueError, PermissionError) as exc:
